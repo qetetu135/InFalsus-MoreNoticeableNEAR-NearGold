@@ -14,6 +14,12 @@ class TestPatch(unittest.TestCase):
         self.file = self.game / near.relative
         self.file.parent.mkdir(parents=True)
 
+    def test_hex(self):
+        self.assertEqual(near.normalize("#00ff99"), "00FF99")
+        for bad in ("FFF", "XXXXXX", "FF 0000", "1234567"):
+            with self.assertRaises(RuntimeError):
+                near.normalize(bad)
+
     def test_unknown(self):
         self.file.write_bytes(b"unknown")
         with self.assertRaises(RuntimeError):
@@ -35,6 +41,14 @@ class TestPatch(unittest.TestCase):
         near.patch("apply", self.game)
         self.assertNotEqual(self.file.read_bytes(), raw)
         near.patch("apply", self.game)
+        gold = self.file.read_bytes()
+        for color in ("FF6600", "#00FF00", "0000FF", "000000", "FFFFFF"):
+            near.patch("apply", self.game, color)
+            self.assertNotEqual(self.file.read_bytes(), gold)
+            near.patch("check", self.game)
+        near.patch("apply", self.game)
+        self.assertEqual(gold, self.file.read_bytes())
+        near.patch("apply", self.game, "00FFFF")
         near.patch("restore", self.game)
         self.assertEqual(self.file.read_bytes(), raw)
 

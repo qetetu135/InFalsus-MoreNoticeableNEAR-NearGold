@@ -57,7 +57,18 @@ def pack(z, s, a):
     return bytes(z) + body
 
 
-def build(data):
+def normalize(value):
+    value = value.strip().removeprefix("#")
+    check(
+        len(value) == 6 and all(c in "0123456789abcdefABCDEF" for c in value),
+        "请输入六位十六进制颜色，例如 #FF6600",
+    )
+    return value.upper()
+
+
+def build(data, color=None):
+    if color is not None:
+        rgb = bytes.fromhex(normalize(color))
     check(sha(data) == original, "Unsupported build. No changes made.")
     z, s, a = unpack(data)
     old = bytes(a)
@@ -66,9 +77,12 @@ def build(data):
         for j in (pos + 8, pos + 10):
             v = struct.unpack_from("<H", a, j)[0]
             val = max((v >> 11) / 31, (v >> 5 & 63) / 63, (v & 31) / 31)
-            r = min(1, val * 1.21)
-            g = val**1.18 * 0.82
-            b = val**3 * 0.065
+            if color is None:
+                r = min(1, val * 1.21)
+                g = val**1.18 * 0.82
+                b = val**3 * 0.065
+            else:
+                r, g, b = (val * channel / 255 for channel in rgb)
             struct.pack_into(
                 "<H", a, j, (round(r * 31) << 11) | (round(g * 63) << 5) | round(b * 31)
             )
@@ -83,6 +97,9 @@ def build(data):
 
     before, after = pixels(old), pixels(decoded)
     check(before[3::4] == after[3::4], "Alpha mismatch")
+    if color is not None:
+        print("Verified NEAR #" + normalize(color))
+        return result
     bright = [
         p for p in range(0, len(after), 4) if after[p + 3] > 200 and after[p + 2] > 210
     ]
@@ -112,18 +129,31 @@ def replace(path, current, new):
         tmp.unlink(missing_ok=True)
 
 
-def patch(mode, game):
+def patch(mode, game, color=None):
     target = game / relative
     backup = target.with_suffix(".bundle.neargold.bak")
     current = target.read_bytes()
     raw = backup.read_bytes() if backup.exists() else current
     gold = build(raw)
-    check(current in (raw, gold), "Unrecognized file. Refusing to overwrite.")
+    # Remember both colors during a switch so an interrupted update is recoverable.
+    state = backup.with_suffix(".colors")
+    previous = None
+    if current not in (raw, gold):
+        if state.exists():
+            for line in state.read_text(encoding="ascii").splitlines()[:2]:
+                if current == build(raw, normalize(line)):
+                    previous = normalize(line)
+                    break
+        check(previous is not None, "Unknown file. Refusing to overwrite.")
     if mode == "check":
-        print("Gold installed" if current == gold else "Original detected")
+        print(
+            "Original"
+            if current == raw
+            else ("Gold" if current == gold else "#" + previous)
+        )
         return
     check(mode in ("restore", "apply"), "Invalid mode")
-    new = gold if mode == "apply" else raw
+    new = raw if mode == "restore" else (gold if color is None else build(raw, color))
     if current == new:
         print("Already in requested state.")
         return
@@ -135,18 +165,26 @@ def patch(mode, game):
         with backup.open("xb") as h:
             h.write(raw)
     check(backup.read_bytes() == raw, "Backup failed")
+    if mode == "apply" and color is not None:
+        colors = "\n".join(x for x in [normalize(color), previous] if x).encode("ascii")
+        if state.exists():
+            replace(state, state.read_bytes(), colors)
+        else:
+            with state.open("xb") as out:
+                out.write(colors)
     replace(target, current, new)
     print("OK", mode)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Change the In Falsus NEAR judgment to gold."
+        description="Change the In Falsus NEAR judgment color."
     )
     parser.add_argument("mode", choices=["check", "apply", "restore"])
     parser.add_argument("game", type=Path, help="Folder containing infalsus.exe")
+    parser.add_argument("--color", help="Hex RGB for apply, e.g. FF6600")
     args = parser.parse_args()
     try:
-        patch(args.mode, args.game)
+        patch(args.mode, args.game, args.color)
     except (OSError, RuntimeError, subprocess.SubprocessError) as e:
         parser.exit(1, f"{e}\n")

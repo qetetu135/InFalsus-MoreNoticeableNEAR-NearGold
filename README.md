@@ -8,7 +8,21 @@ An unofficial Windows accessibility patch for In Falsus. It recolors only the NE
 
 已验证 Windows Steam 版 1.5.0b（Build 27494335）的原版 NEAR 资源。工具校验文件 SHA-256，遇到陌生版本或其他改动会停止。无需 BepInEx。请先关闭游戏。
 
-## 使用方法
+## 双击使用
+
+先解压完整项目，退出游戏。需要 Windows 和 Python（推荐 3.10）。第一次运行会在项目目录创建虚拟环境，并联网安装依赖。以后可以离线使用。
+
+| 双击文件 | 效果 |
+| --- | --- |
+| `1-Gold.cmd` | 使用经典金黄色 |
+| `2-Restore.cmd` | 恢复原版银色 |
+| `3-Color.cmd` | 回车打开 Windows 选色器，或输入六位 RGB 色号，例如 `#FF6600` |
+
+工具会自动查找 Steam 库。找不到时请粘贴包含 `infalsus.exe` 的目录。自定义颜色保留原始明暗和透明度，游戏内颜色会受压缩和场景影响。可以直接切换颜色，无需先恢复。请保留资源旁的 `.neargold.bak` 和 `.neargold.colors` 文件，用于校验和恢复。
+
+旧版独立脚本用户请先用原工具还原一次，再使用本版。
+
+## 命令行使用方法
 
 安装 Python 3.10，在项目目录打开 PowerShell。将第一行示例路径改为实际包含 `infalsus.exe` 的文件夹。
 
