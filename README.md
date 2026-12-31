@@ -1,8 +1,25 @@
 # InFalsus NearGold
 
-把《In Falsus》游玩中的 **NEAR** 判定字样从银蓝色改成金黄色，方便在高速读谱时与 **EXACT** 区分。仅修改本地 NEAR 资源包，不涉及分数、判定窗口或存档。
+让《In Falsus》的 **NEAR** 判定更容易辨认。默认将银蓝色改成金黄色，也可以自选颜色。**EXACT** 保持原样，分数、判定窗口和存档不受影响。
 
-An unofficial Windows accessibility patch for In Falsus. It recolors only the NEAR judgment to gold. No game assets are distributed.
+![实机判定对比。左侧为原版银蓝色 NEAR，右侧为金黄色 NEAR，两侧均保留 EXACT 作为参照。](docs/comparison.png)
+
+<details>
+<summary>查看两张原始截图</summary>
+
+对比图取自两次游玩。为了方便比较，左图将相距较远的两个判定分别取景后并排展示，右图保留了两个判定的原始间距。两图均未调整颜色。
+
+**原版**
+
+![原版 NEAR 与 EXACT 判定](docs/before.png)
+
+**金黄色**
+
+![应用 NearGold 后的 NEAR 与 EXACT 判定](docs/after.png)
+
+</details>
+
+NearGold is an unofficial Windows accessibility patch for In Falsus. Choose gold or a custom color for NEAR. The patch runs locally and includes no game bundles.
 
 ## 兼容范围
 
