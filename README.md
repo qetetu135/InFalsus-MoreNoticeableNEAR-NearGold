@@ -33,7 +33,9 @@ NearGold is an unofficial Windows accessibility patch for In Falsus. Choose gold
 | --- | --- |
 | `1-Gold.cmd` | 使用经典金黄色 |
 | `2-Restore.cmd` | 恢复原版银色 |
-| `3-Color.cmd` | 回车打开 Windows 选色器，或输入六位 RGB 色号，例如 `#FF6600` |
+| `3-Color.cmd` | 直接打开调色窗口，拖动调色盘或输入色号，实时预览 NEAR |
+
+双击 `3-Color.cmd` 后，在彩虹条上选色相，在上方色板调节饱和度和亮度。也可以点选预设色，或输入六位色号（例如 `#FF6600`）。右侧显示本地原版和改色后的贴图。点击「应用颜色」才会写入游戏，按 Esc 可关闭窗口。调色窗口需要 Python 自带的 Tcl/Tk 组件。
 
 工具会自动查找 Steam 库。找不到时请粘贴包含 `infalsus.exe` 的目录。自定义颜色保留原始明暗和透明度，游戏内颜色会受压缩和场景影响。可以直接切换颜色，无需先恢复。请保留资源旁的 `.neargold.bak` 和 `.neargold.colors` 文件，用于校验和恢复。
 

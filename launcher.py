@@ -31,38 +31,14 @@ def find_game():
     return Path(input("请粘贴包含 infalsus.exe 的文件夹路径：").strip().strip('"'))
 
 
-def choose():
-    value = input(
-        "输入颜色代码（例如 #FF6600），直接回车打开系统选色器，Q 取消："
-    ).strip()
-    if value.lower() == "q":
-        return None
-    if not value:
-        try:
-            import tkinter as tk
-            from tkinter.colorchooser import askcolor
-
-            root = tk.Tk()
-            root.withdraw()
-            try:
-                value = askcolor(color="#FFB800", parent=root, title="NEAR 判定颜色")[1]
-            finally:
-                root.destroy()
-            if not value:
-                return None
-        except ImportError:
-            value = input("系统选色器不可用，请输入六位颜色代码：")
-    return near.normalize(value)
-
-
 def main(mode, game):
     print("In Falsus  |  NEAR 判定颜色")
     print("游戏目录", game)
-    color = choose() if mode == "custom" else None
-    if mode == "custom" and color is None:
-        print("已取消")
-        return
-    near.patch("apply" if mode == "custom" else mode, game, color)
+    if mode == "custom":
+        from palette import launch
+
+        return launch(game)
+    near.patch(mode, game)
     print("完成。下次启动游戏即可看到效果。")
 
 
@@ -76,4 +52,4 @@ if __name__ == "__main__":
         ValueError,
         EOFError,
     ) as exc:
-        sys.exit("操作失败，请检查游戏版本、目录和备份，并退出游戏。\\n" + str(exc))
+        sys.exit("操作失败，请检查游戏版本、目录和备份，并退出游戏。\n" + str(exc))

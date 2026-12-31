@@ -20,6 +20,27 @@ class TestPatch(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 near.normalize(bad)
 
+    def test_palette(self):
+        if not fixture:
+            self.skipTest("Pass the original bundle as argument")
+        import palette
+        import tkinter as tk
+
+        self.file.write_bytes(Path(fixture).read_bytes())
+        root = tk.Tk()
+        root.withdraw()
+        self.addCleanup(root.destroy)
+        ui = palette.Palette(root, self.game)
+        ui.code.set("123")
+        self.assertEqual(ui.apply["state"], "disabled")
+        ui.code.set("#00CCFF")
+        root.after_cancel(ui.pending)
+        ui.draw()
+        self.assertEqual(ui.apply["state"], "normal")
+        self.assertEqual(ui.preview.width(), 256)
+        self.assertEqual(ui.preview.height(), 120)
+        self.assertEqual(near.sha(self.file.read_bytes()), near.original)
+
     def test_unknown(self):
         self.file.write_bytes(b"unknown")
         with self.assertRaises(RuntimeError):

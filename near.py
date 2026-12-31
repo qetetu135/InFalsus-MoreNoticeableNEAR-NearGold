@@ -66,18 +66,13 @@ def normalize(value):
     return value.upper()
 
 
-def build(data, color=None):
-    if color is not None:
-        rgb = bytes.fromhex(normalize(color))
-    check(sha(data) == original, "Unsupported build. No changes made.")
-    z, s, a = unpack(data)
-    old = bytes(a)
+def tint(a, rgb, offset=0):
     # BC3 color endpoints only. Keep alpha and selector indices intact.
-    for pos in range(10220, len(a), 16):
+    for pos in range(offset, len(a), 16):
         for j in (pos + 8, pos + 10):
             v = struct.unpack_from("<H", a, j)[0]
             val = max((v >> 11) / 31, (v >> 5 & 63) / 63, (v & 31) / 31)
-            if color is None:
+            if rgb is None:
                 r = min(1, val * 1.21)
                 g = val**1.18 * 0.82
                 b = val**3 * 0.065
@@ -86,6 +81,16 @@ def build(data, color=None):
             struct.pack_into(
                 "<H", a, j, (round(r * 31) << 11) | (round(g * 63) << 5) | round(b * 31)
             )
+
+
+def build(data, color=None):
+    rgb = None
+    if color is not None:
+        rgb = bytes.fromhex(normalize(color))
+    check(sha(data) == original, "Unsupported build. No changes made.")
+    z, s, a = unpack(data)
+    old = bytes(a)
+    tint(a, rgb, 10220)
     result = pack(z, s, a)
     decoded = unpack(result)[2]
     check(
